@@ -1131,17 +1131,52 @@ pub(crate) fn codegen(
                     (_, SplitDwarfKind::Split) => Some(dwo_out.as_path()),
                 };
 
-                write_output_file(
-                    dcx,
-                    tm,
-                    config.no_builtins,
-                    llmod,
-                    &obj_out,
-                    dwo_out,
-                    llvm::FileType::ObjectFile,
-                    prof,
-                    config.verify_llvm_ir,
-                );
+                if let Some((asm_cmd, asm_args)) = cgcx.external_assembler.split_first() {
+                    // The backend has no object writer: emit textual assembly and run an
+                    // external assembler on it.
+                    let asm_out = obj_out.with_extension("ext.s");
+                    write_output_file(
+                        dcx,
+                        tm,
+                        config.no_builtins,
+                        llmod,
+                        &asm_out,
+                        None,
+                        llvm::FileType::AssemblyFile,
+                        prof,
+                        config.verify_llvm_ir,
+                    );
+                    let mut cmd = std::process::Command::new(asm_cmd);
+                    cmd.args(asm_args).arg("-o").arg(&obj_out).arg(&asm_out);
+                    match cmd.output() {
+                        Ok(out) if out.status.success() => {
+                            if !cgcx.save_temps {
+                                ensure_removed(dcx, &asm_out);
+                            }
+                        }
+                        Ok(out) => dcx.fatal(format!(
+                            "external assembler `{cmd:?}` failed with {}:\n{}{}",
+                            out.status,
+                            String::from_utf8_lossy(&out.stdout),
+                            String::from_utf8_lossy(&out.stderr)
+                        )),
+                        Err(e) => {
+                            dcx.fatal(format!("failed to run external assembler `{cmd:?}`: {e}"))
+                        }
+                    }
+                } else {
+                    write_output_file(
+                        dcx,
+                        tm,
+                        config.no_builtins,
+                        llmod,
+                        &obj_out,
+                        dwo_out,
+                        llvm::FileType::ObjectFile,
+                        prof,
+                        config.verify_llvm_ir,
+                    );
+                }
             }
 
             EmitObj::Bitcode => {
@@ -1189,10 +1224,9 @@ fn create_section_with_flags_asm(section_name: &str, section_flags: &str, data: 
     asm.extend_from_slice(b".ascii \"");
     asm.reserve(data.len());
     for &byte in data {
-        if byte == b'\\' || byte == b'"' {
-            asm.push(b'\\');
-            asm.push(byte);
-        } else if (0x20..0x80).contains(&byte) {
+        // `"` and `\` are escaped in octal too: some GNU assemblers (e.g. the z80 port, used
+        // as an external assembler for the Agon target) reject `\"` inside strings.
+        if (0x20..0x80).contains(&byte) && byte != b'\\' && byte != b'"' {
             asm.push(byte);
         } else {
             // Avoid non UTF-8 inline assembly. Use octal escape sequence, because it is fixed

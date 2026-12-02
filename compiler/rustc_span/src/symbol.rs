@@ -2476,6 +2476,7 @@ symbols! {
         yield_expr,
         ymm_reg,
         yreg,
+        z80,
         zca,
         zfh,
         zfhmin,

@@ -332,6 +332,8 @@ pub struct CodegenContext {
     pub msvc_imps_needed: bool,
     pub is_pe_coff: bool,
     pub target_can_use_split_dwarf: bool,
+    /// See `TargetOptions::external_assembler`.
+    pub external_assembler: Vec<String>,
     pub target_arch: String,
     pub target_is_like_darwin: bool,
     pub target_is_like_aix: bool,
@@ -1269,6 +1271,7 @@ fn start_executing_work<B: WriteBackendMethods>(
         msvc_imps_needed: msvc_imps_needed(tcx),
         is_pe_coff: tcx.sess.target.is_like_windows,
         target_can_use_split_dwarf: tcx.sess.target_can_use_split_dwarf(),
+        external_assembler: tcx.sess.target.external_assembler.iter().map(|s| s.to_string()).collect(),
         target_arch: tcx.sess.target.arch.to_string(),
         target_is_like_darwin: tcx.sess.target.is_like_darwin,
         target_is_like_aix: tcx.sess.target.is_like_aix,

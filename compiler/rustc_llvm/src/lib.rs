@@ -223,6 +223,13 @@ pub fn initialize_available_targets() {
         LLVMInitializeXtensaAsmParser
     );
     init_target!(
+        llvm_component = "z80",
+        LLVMInitializeZ80TargetInfo,
+        LLVMInitializeZ80Target,
+        LLVMInitializeZ80TargetMC,
+        LLVMInitializeZ80AsmPrinter
+    );
+    init_target!(
         llvm_component = "webassembly",
         LLVMInitializeWebAssemblyTargetInfo,
         LLVMInitializeWebAssemblyTarget,
