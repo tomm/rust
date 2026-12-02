@@ -5,8 +5,8 @@
 //! only emits assembly; object files are produced by running the eZ80 GNU assembler from the
 //! AgDev toolchain (`ez80-none-elf-as`).
 //!
-//! FIXME: C `int` is 24 bits on this platform, but `core::ffi::c_int` cannot be (there is no
-//! 24-bit Rust integer type); avoid `c_int` in FFI signatures for now.
+//! C `int` is 24 bits on this platform, so `core::ffi::c_int`/`c_uint` are aliases of
+//! `isize`/`usize` here (the only 24-bit Rust integers).
 
 use crate::spec::{
     Arch, Cc, LinkerFlavor, Lld, Os, PanicStrategy, RelocModel, StdCrate, StdSupport, Target,

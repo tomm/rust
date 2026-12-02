@@ -180,6 +180,12 @@ mod c_int_definition {
             pub(super) type c_int = i16;
             pub(super) type c_uint = u16;
         }
+        target_arch = "ez80" => {
+            // eZ80 in ADL mode: C `int` is 24 bits, the same width as a pointer. There is no
+            // 24-bit integer type besides `isize`/`usize`, so use those.
+            pub(super) type c_int = isize;
+            pub(super) type c_uint = usize;
+        }
         _ => {
             pub(super) type c_int = i32;
             pub(super) type c_uint = u32;
