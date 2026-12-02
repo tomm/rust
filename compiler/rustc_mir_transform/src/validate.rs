@@ -1604,8 +1604,8 @@ impl<'a, 'tcx> Visitor<'tcx> for TypeChecker<'a, 'tcx> {
                 let target_width = self.tcx.sess.target.pointer_width;
 
                 let size = Size::from_bits(match switch_ty.kind() {
-                    ty::Uint(uint) => uint.normalize(target_width).bit_width().unwrap(),
-                    ty::Int(int) => int.normalize(target_width).bit_width().unwrap(),
+                    ty::Uint(uint) => uint.bit_width_for(target_width),
+                    ty::Int(int) => int.bit_width_for(target_width),
                     ty::Char => 32,
                     ty::Bool => 8,
                     other => bug!("unhandled type: {:?}", other),

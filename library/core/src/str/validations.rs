@@ -145,7 +145,13 @@ pub(super) const fn run_utf8_validation(v: &[u8]) -> Result<(), Utf8Error> {
         if const {
             usize::MAX
         } else {
-            v.as_ptr().align_offset(USIZE_BYTES)
+            // (With 24-bit pointers `usize` is 3 bytes, not a power of two; words only need
+            // `align_of::<usize>()` alignment.)
+            v.as_ptr().align_offset(if cfg!(target_pointer_width = "24") {
+                align_of::<usize>()
+            } else {
+                USIZE_BYTES
+            })
         }
     );
 

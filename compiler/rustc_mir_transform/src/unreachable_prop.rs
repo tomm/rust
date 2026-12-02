@@ -91,8 +91,8 @@ pub(crate) fn remove_successors_from_switch<'tcx>(
 
     let discr_ty = discr.ty(body, tcx);
     let discr_size = Size::from_bits(match discr_ty.kind() {
-        ty::Uint(uint) => uint.normalize(tcx.sess.target.pointer_width).bit_width().unwrap(),
-        ty::Int(int) => int.normalize(tcx.sess.target.pointer_width).bit_width().unwrap(),
+        ty::Uint(uint) => uint.bit_width_for(tcx.sess.target.pointer_width),
+        ty::Int(int) => int.bit_width_for(tcx.sess.target.pointer_width),
         ty::Char => 32,
         ty::Bool => 8,
         other => bug!("unhandled type: {:?}", other),

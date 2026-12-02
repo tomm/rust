@@ -699,6 +699,12 @@ impl<'a> Formatter<'a> {
 //   In this representation, the template is a byte sequence encoding both the literal string pieces
 //   and the placeholders (including their options/flags).
 //
+// On targets with 24-bit pointers (eZ80 in ADL mode) the stack is only byte-aligned (pushes are
+// 3 bytes), so the low bit of an `&[Argument]` on the stack is not reliably clear. There the
+// string representation is tagged with the top bit instead: `args` contains `len | 1 << 23`.
+// That bit is never set in an argument array's address on these targets (Agon memory ends
+// below 0x800000) or in a `str` length (at most isize::MAX = 2^23 - 1).
+//
 //   The `args` pointer points to an array of `fmt::Argument<'a>` values, of sufficient length to
 //   match the placeholders in the template.
 //
@@ -873,6 +879,9 @@ impl<'a> Arguments<'a> {
     }
 }
 
+/// Tag for the string representation of `Arguments::args` on 24-bit targets (see above).
+const ARGS_STR_TAG: usize = if cfg!(target_pointer_width = "24") { 1 << 23 } else { 0 };
+
 impl<'a> Arguments<'a> {
     /// Create a `fmt::Arguments` object for a single static string.
     ///
@@ -884,7 +893,11 @@ impl<'a> Arguments<'a> {
         unsafe {
             Arguments {
                 template: mem::transmute(s.as_ptr()),
-                args: mem::transmute(s.len() << 1 | 1),
+                args: mem::transmute(if cfg!(target_pointer_width = "24") {
+                    s.len() | ARGS_STR_TAG
+                } else {
+                    s.len() << 1 | 1
+                }),
             }
         }
     }
@@ -942,12 +955,17 @@ impl<'a> Arguments<'a> {
         //
         // Outside const eval, transmuting a pointer to a usize is fine.
         let bits: usize = unsafe { mem::transmute(self.args) };
-        if bits & 1 == 1 {
+        let is_str = if cfg!(target_pointer_width = "24") {
+            bits & ARGS_STR_TAG != 0
+        } else {
+            bits & 1 == 1
+        };
+        if is_str {
             // SAFETY: This fmt::Arguments stores a &'static str. See encoding documentation above.
             Some(unsafe {
                 str::from_utf8_unchecked(crate::slice::from_raw_parts(
                     self.template.as_ptr(),
-                    bits >> 1,
+                    if cfg!(target_pointer_width = "24") { bits & !ARGS_STR_TAG } else { bits >> 1 },
                 ))
             })
         } else {

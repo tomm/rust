@@ -426,6 +426,15 @@ impl<'ll, 'tcx> Builder<'_, 'll, 'tcx> {
                     sym::bswap => {
                         if width == 8 {
                             args[0].immediate() // byte swap a u8/i8 is just a no-op
+                        } else if width % 16 != 0 {
+                            // `llvm.bswap` needs a multiple of 16 bits (e.g. a 24-bit usize):
+                            // swap in the next wider type and shift the result back down.
+                            let wide = width.next_multiple_of(16);
+                            let wide_ty = self.type_ix(wide);
+                            let ext = self.zext(args[0].immediate(), wide_ty);
+                            let swapped = self.call_intrinsic("llvm.bswap", &[wide_ty], &[ext]);
+                            let shifted = self.lshr(swapped, self.const_uint(wide_ty, wide - width));
+                            self.trunc(shifted, llty)
                         } else {
                             self.call_intrinsic("llvm.bswap", &[llty], &[args[0].immediate()])
                         }
@@ -3270,11 +3279,11 @@ fn generic_simd_intrinsic<'ll, 'tcx>(
             // disallowed before here, so this unwrap is safe.
             ty::Int(i) => (
                 Style::Int(Signed),
-                i.normalize(bx.tcx().sess.target.pointer_width).bit_width().unwrap(),
+                i.bit_width_for(bx.tcx().sess.target.pointer_width),
             ),
             ty::Uint(u) => (
                 Style::Int(Unsigned),
-                u.normalize(bx.tcx().sess.target.pointer_width).bit_width().unwrap(),
+                u.bit_width_for(bx.tcx().sess.target.pointer_width),
             ),
             ty::Float(f) => (Style::Float, f.bit_width()),
             _ => (Style::Unsupported, 0),
@@ -3282,11 +3291,11 @@ fn generic_simd_intrinsic<'ll, 'tcx>(
         let (out_style, out_width) = match out_elem.kind() {
             ty::Int(i) => (
                 Style::Int(Signed),
-                i.normalize(bx.tcx().sess.target.pointer_width).bit_width().unwrap(),
+                i.bit_width_for(bx.tcx().sess.target.pointer_width),
             ),
             ty::Uint(u) => (
                 Style::Int(Unsigned),
-                u.normalize(bx.tcx().sess.target.pointer_width).bit_width().unwrap(),
+                u.bit_width_for(bx.tcx().sess.target.pointer_width),
             ),
             ty::Float(f) => (Style::Float, f.bit_width()),
             _ => (Style::Unsupported, 0),

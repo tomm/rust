@@ -86,7 +86,8 @@ impl std::fmt::Debug for ConstInt {
                     4 => write!(fmt, "{}", raw as i32)?,
                     8 => write!(fmt, "{}", raw as i64)?,
                     16 => write!(fmt, "{}", raw as i128)?,
-                    _ => bug!("ConstInt 0x{:x} with size = {} and signed = {}", raw, size, signed),
+                    // e.g. a 24-bit `isize`
+                    _ => write!(fmt, "{}", int.size().sign_extend(raw))?,
                 }
                 if fmt.alternate() {
                     match (size, is_ptr_sized_integral) {
@@ -120,7 +121,8 @@ impl std::fmt::Debug for ConstInt {
                     4 => write!(fmt, "{}", raw as u32)?,
                     8 => write!(fmt, "{}", raw as u64)?,
                     16 => write!(fmt, "{}", raw as u128)?,
-                    _ => bug!("ConstInt 0x{:x} with size = {} and signed = {}", raw, size, signed),
+                    // e.g. a 24-bit `usize`
+                    _ => write!(fmt, "{}", raw)?,
                 }
                 if fmt.alternate() {
                     match (size, is_ptr_sized_integral) {

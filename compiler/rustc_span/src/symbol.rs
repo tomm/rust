@@ -978,6 +978,7 @@ symbols! {
         extern_weak,
         external,
         external_doc,
+        ez80,
         f16,
         f16_nan,
         f16b,

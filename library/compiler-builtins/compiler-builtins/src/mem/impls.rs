@@ -29,7 +29,12 @@ const WORD_MASK: usize = WORD_SIZE - 1;
 // * The word-wise copy logic needs to perform some checks so it has some small overhead.
 //   ensures that even on 32-bit platforms we have copied at least 8 bytes through
 //   word-wise copy so the saving of word-wise copy outweighs the fixed overhead.
-const WORD_COPY_THRESHOLD: usize = if 2 * WORD_SIZE > 16 {
+//
+// The word-wise paths need `WORD_SIZE` to be a power of two (`WORD_MASK`); with 24-bit
+// pointers (eZ80 in ADL mode, 3-byte words) they are never taken.
+const WORD_COPY_THRESHOLD: usize = if !WORD_SIZE.is_power_of_two() {
+    usize::MAX
+} else if 2 * WORD_SIZE > 16 {
     2 * WORD_SIZE
 } else {
     16

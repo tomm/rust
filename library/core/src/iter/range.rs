@@ -554,7 +554,7 @@ step_integer_impls! {
     [ [u8 i8], [u16 i16], [u32 i32], [usize isize] ] <= usize < [ [u64 i64], [u128 i128] ]
 }
 
-#[cfg(target_pointer_width = "16")]
+#[cfg(any(target_pointer_width = "16", target_pointer_width = "24"))]
 step_integer_impls! {
     [ [u8 i8], [u16 i16], [usize isize] ] <= usize < [ [u32 i32], [u64 i64], [u128 i128] ]
 }
@@ -702,7 +702,7 @@ step_nonzero_impls! {
     [u8, u16, u32, usize] <= usize < [u64, u128]
 }
 
-#[cfg(target_pointer_width = "16")]
+#[cfg(any(target_pointer_width = "16", target_pointer_width = "24"))]
 step_nonzero_impls! {
     [u8, u16, usize] <= usize < [u32, u64, u128]
 }

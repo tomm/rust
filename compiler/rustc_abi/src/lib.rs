@@ -324,6 +324,8 @@ pub struct PointerSpec {
 pub struct TargetDataLayout {
     pub endian: Endian,
     pub i16_align: Align,
+    /// Only meaningful on targets with 24-bit pointers.
+    pub i24_align: Align,
     pub i32_align: Align,
     pub i64_align: Align,
     pub i128_align: Align,
@@ -362,6 +364,7 @@ impl Default for TargetDataLayout {
         TargetDataLayout {
             endian: Endian::Big,
             i16_align: align(16),
+            i24_align: align(32),
             i32_align: align(32),
             i64_align: align(32),
             i128_align: align(32),
@@ -639,6 +642,7 @@ impl TargetDataLayout {
                         // i1 and i8 always have an alignment of 1 byte - this has already been
                         // checked by `parse_align_seq` above.
                         16 => dl.i16_align = a,
+                        24 => dl.i24_align = a,
                         32 => dl.i32_align = a,
                         64 => dl.i64_align = a,
                         _ => {}
@@ -696,6 +700,7 @@ impl TargetDataLayout {
     pub fn obj_size_bound(&self) -> u64 {
         match self.pointer_size().bits() {
             16 => 1 << 15,
+            24 => 1 << 23,
             32 => 1 << 31,
             64 => 1 << 61,
             bits => panic!("obj_size_bound: unknown pointer bit size {bits}"),
@@ -715,6 +720,7 @@ impl TargetDataLayout {
     pub fn obj_size_bound_in(&self, address_space: AddressSpace) -> u64 {
         match self.pointer_size_in(address_space).bits() {
             16 => 1 << 15,
+            24 => 1 << 23,
             32 => 1 << 31,
             64 => 1 << 61,
             bits => panic!("obj_size_bound: unknown pointer bit size {bits}"),
@@ -726,6 +732,7 @@ impl TargetDataLayout {
         use Integer::*;
         match self.pointer_offset().bits() {
             16 => I16,
+            24 => I24,
             32 => I32,
             64 => I64,
             bits => panic!("ptr_sized_integer: unknown pointer bit size {bits}"),
@@ -737,6 +744,7 @@ impl TargetDataLayout {
         use Integer::*;
         match self.pointer_offset_in(address_space).bits() {
             16 => I16,
+            24 => I24,
             32 => I32,
             64 => I64,
             bits => panic!("ptr_sized_integer: unknown pointer bit size {bits}"),
@@ -1264,6 +1272,10 @@ impl Align {
 pub enum Integer {
     I8,
     I16,
+    /// 24-bit integer. Only used as the pointer-sized integer (`usize`/`isize`) on targets with
+    /// 24-bit pointers (eZ80 in ADL mode); there is no surface `i24`/`u24` type, so it is never
+    /// chosen for discriminants or `repr` (see `fit_signed`/`fit_unsigned`).
+    I24,
     I32,
     I64,
     I128,
@@ -1275,6 +1287,7 @@ impl Integer {
         match self {
             I8 => "i8",
             I16 => "i16",
+            I24 => "i24",
             I32 => "i32",
             I64 => "i64",
             I128 => "i128",
@@ -1286,6 +1299,7 @@ impl Integer {
         match self {
             I8 => "u8",
             I16 => "u16",
+            I24 => "u24",
             I32 => "u32",
             I64 => "u64",
             I128 => "u128",
@@ -1298,6 +1312,7 @@ impl Integer {
         match self {
             I8 => Size::from_bytes(1),
             I16 => Size::from_bytes(2),
+            I24 => Size::from_bytes(3),
             I32 => Size::from_bytes(4),
             I64 => Size::from_bytes(8),
             I128 => Size::from_bytes(16),
@@ -1321,6 +1336,7 @@ impl Integer {
         match self {
             I8 => Align::ONE,
             I16 => dl.i16_align,
+            I24 => dl.i24_align,
             I32 => dl.i32_align,
             I64 => dl.i64_align,
             I128 => dl.i128_align,
@@ -1334,6 +1350,7 @@ impl Integer {
         match self {
             I8 => i8::MAX as i128,
             I16 => i16::MAX as i128,
+            I24 => (1 << 23) - 1,
             I32 => i32::MAX as i128,
             I64 => i64::MAX as i128,
             I128 => i128::MAX,
@@ -1347,6 +1364,7 @@ impl Integer {
         match self {
             I8 => i8::MIN as i128,
             I16 => i16::MIN as i128,
+            I24 => -(1 << 23),
             I32 => i32::MIN as i128,
             I64 => i64::MIN as i128,
             I128 => i128::MIN,
@@ -1410,6 +1428,7 @@ impl Integer {
         match size.bits() {
             8 => Ok(Integer::I8),
             16 => Ok(Integer::I16),
+            24 => Ok(Integer::I24),
             32 => Ok(Integer::I32),
             64 => Ok(Integer::I64),
             128 => Ok(Integer::I128),

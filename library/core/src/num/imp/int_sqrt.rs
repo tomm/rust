@@ -277,6 +277,15 @@ unsigned_fn!(u32, u16, u32_stages);
 unsigned_fn!(u64, u32, u64_stages);
 unsigned_fn!(u128, u64, u128_stages);
 
+/// Integer square root of a 24-bit `usize` (its own `ActualT`), computed via `u32`.
+#[cfg(target_pointer_width = "24")]
+#[must_use = "this returns the result of the operation, \
+              without modifying the original"]
+#[inline]
+pub(in crate::num) const fn usize(n: usize) -> usize {
+    u32(n as u32) as usize
+}
+
 /// Instantiate this panic logic once, rather than for all the isqrt methods
 /// on every single primitive type.
 #[cold]

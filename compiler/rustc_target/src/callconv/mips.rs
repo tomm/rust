@@ -16,7 +16,7 @@ where
     // Complex types with unsupported component types are returned as an aggregate.
     let is_supported_complex_component = |numeric| match numeric {
         Numeric::Int(Integer::I8 | Integer::I16 | Integer::I32 | Integer::I64, _) => true,
-        Numeric::Int(Integer::I128, _) => false,
+        Numeric::Int(Integer::I24 | Integer::I128, _) => false,
         Numeric::Float(Float::F32 | Float::F64) => true,
         Numeric::Float(Float::F16 | Float::F128) => false,
         Numeric::Float(Float::F16B | Float::X87F80 | Float::PpcF128) => bug!("unsupported on mips"),

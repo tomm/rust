@@ -2963,6 +2963,19 @@ nonzero_integer! {
     reversed = "0x2c48",
 }
 
+#[cfg(target_pointer_width = "24")]
+nonzero_integer! {
+    Self = NonZeroUsize,
+    Primitive = unsigned usize,
+    SignedPrimitive = isize,
+    rot = 6,
+    rot_op = "0x0100b3",
+    rot_result = "0x402cc0",
+    swap_op = "0x123456",
+    swapped = "0x563412",
+    reversed = "0x6a2c48",
+}
+
 #[cfg(target_pointer_width = "32")]
 nonzero_integer! {
     Self = NonZeroUsize,
@@ -3060,6 +3073,19 @@ nonzero_integer! {
     swap_op = "0x1234",
     swapped = "0x3412",
     reversed = "0x2c48",
+}
+
+#[cfg(target_pointer_width = "24")]
+nonzero_integer! {
+    Self = NonZeroIsize,
+    Primitive = signed isize,
+    UnsignedPrimitive = usize,
+    rot = 6,
+    rot_op = "-0x5ffffd",
+    rot_result = "0xe8",
+    swap_op = "0x123456",
+    swapped = "0x563412",
+    reversed = "0x6a2c48",
 }
 
 #[cfg(target_pointer_width = "32")]

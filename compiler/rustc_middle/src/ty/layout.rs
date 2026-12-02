@@ -41,6 +41,10 @@ impl abi::Integer {
             (I32, true) => tcx.types.i32,
             (I64, true) => tcx.types.i64,
             (I128, true) => tcx.types.i128,
+            // There is no surface 24-bit integer type: I24 only appears as the pointer-sized
+            // integer on targets with 24-bit pointers.
+            (abi::Integer::I24, false) => tcx.types.usize,
+            (abi::Integer::I24, true) => tcx.types.isize,
         }
     }
 
@@ -101,8 +105,15 @@ impl abi::Integer {
 
         if let Some(ity) = repr.int {
             let discr = abi::Integer::from_attr(&tcx, ity);
-            let fit = if ity.is_signed() { signed_fit } else { unsigned_fit };
-            if discr < fit {
+            // Check the range directly rather than comparing with `fit`: `fit_*` never picks
+            // `I24`, but a 24-bit `#[repr(usize)]` can still hold values that need more than 16.
+            let fits = if ity.is_signed() {
+                min_negative >= discr.signed_min()
+                    && max_positive <= discr.signed_max().cast_unsigned()
+            } else {
+                min_negative >= 0 && max_positive <= discr.size().unsigned_int_max()
+            };
+            if !fits {
                 bug!(
                     "Integer::repr_discr: `#[repr]` hint too small for \
                       discriminant range of enum `{}`",

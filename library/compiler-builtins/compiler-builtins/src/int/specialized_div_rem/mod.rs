@@ -149,7 +149,7 @@ fn u64_by_u64_div_rem(duo: u64, div: u64) -> (u64, u64) {
 #[cfg(all(
     any(
         target_family = "wasm",
-        not(any(target_pointer_width = "16", target_pointer_width = "32")),
+        not(any(target_pointer_width = "16", target_pointer_width = "24", target_pointer_width = "32")),
     ),
     not(all(feature = "arch", target_arch = "x86_64")),
     not(any(target_arch = "sparc", target_arch = "sparc64"))
@@ -170,7 +170,7 @@ impl_trifecta!(
 #[cfg(all(
     not(any(
         target_family = "wasm",
-        not(any(target_pointer_width = "16", target_pointer_width = "32")),
+        not(any(target_pointer_width = "16", target_pointer_width = "24", target_pointer_width = "32")),
     )),
     not(all(feature = "arch", target_arch = "x86_64")),
     not(any(target_arch = "sparc", target_arch = "sparc64"))

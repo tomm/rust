@@ -280,8 +280,14 @@ fn lint_int_literal<'tcx>(
     v: u128,
     surrounding_negation: Option<Span>,
 ) {
-    let int_type = t.normalize(cx.sess().target.pointer_width);
-    let (min, max) = int_ty_range(int_type);
+    // `isize` takes the target's pointer width, which may have no fixed-width type (e.g. 24).
+    let (min, max) = match t {
+        ty::IntTy::Isize => {
+            let w = cx.sess().target.pointer_width;
+            (-(1i128 << (w - 1)), (1i128 << (w - 1)) - 1)
+        }
+        _ => int_ty_range(t),
+    };
     let max = max as u128;
     let negative = surrounding_negation.is_some();
 
@@ -331,8 +337,11 @@ fn lint_uint_literal<'tcx>(
     lit: &hir::Lit,
     t: ty::UintTy,
 ) {
-    let uint_type = t.normalize(cx.sess().target.pointer_width);
-    let (min, max) = uint_ty_range(uint_type);
+    // `usize` takes the target's pointer width, which may have no fixed-width type (e.g. 24).
+    let (min, max) = match t {
+        ty::UintTy::Usize => (0, (1u128 << cx.sess().target.pointer_width) - 1),
+        _ => uint_ty_range(t),
+    };
     let lit_val: u128 = match lit.node {
         // _v is u8, within range by definition
         ast::LitKind::Byte(_v) => return,

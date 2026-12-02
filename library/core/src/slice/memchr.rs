@@ -68,7 +68,13 @@ const fn memchr_aligned(x: u8, text: &[u8]) -> Option<usize> {
             // search up to an aligned boundary
             let len = text.len();
             let ptr = text.as_ptr();
-            let mut offset = ptr.align_offset(USIZE_BYTES);
+            // (With 24-bit pointers `usize` is 3 bytes, not a power of two; words only need
+            // `align_of::<usize>()` alignment.)
+            let mut offset = ptr.align_offset(if cfg!(target_pointer_width = "24") {
+                align_of::<usize>()
+            } else {
+                USIZE_BYTES
+            });
 
             if offset > 0 {
                 offset = offset.min(len);

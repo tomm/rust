@@ -110,7 +110,7 @@ fn get_param_type_alignment<'ll, 'tcx>(
         Arch::PowerPC | Arch::PowerPC64 => match scalar.primitive() {
             Primitive::Bool => unreachable!(),
             Primitive::Int(integer, _) => match integer {
-                Integer::I8 | Integer::I16 => unreachable!(),
+                Integer::I8 | Integer::I16 | Integer::I24 => unreachable!(),
                 Integer::I32 | Integer::I64 => { /* fall through */ }
                 Integer::I128 => return Align::EIGHT,
             },
@@ -1330,6 +1330,12 @@ pub(super) fn emit_va_arg<'ll, 'tcx>(
             AllowHigherAlign::Yes,
             ForceRightAdjust::No,
         ),
+        // 3-byte stack slots can't be expressed as an alignment; like clang, use LLVM's own
+        // va_arg lowering.
+        Arch::Ez80 => {
+            let llty = to_backend_type(bx, layout);
+            bx.va_arg(addr.immediate(), llty)
+        }
         // `char *` va_list; every argument occupies at least one 2-byte stack slot.
         Arch::Z80 => emit_ptr_va_arg(
             bx,

@@ -65,6 +65,12 @@ impl IntTy {
         })
     }
 
+    /// The width in bits, taking `isize` to be `target_width` (the target's pointer width,
+    /// which may be one without a corresponding fixed-width type, e.g. 24).
+    pub fn bit_width_for(&self, target_width: u16) -> u64 {
+        self.bit_width().unwrap_or(target_width.into())
+    }
+
     pub fn normalize(&self, target_width: u16) -> Self {
         match self {
             IntTy::Isize => match target_width {
@@ -139,6 +145,12 @@ impl UintTy {
             UintTy::U64 => 64,
             UintTy::U128 => 128,
         })
+    }
+
+    /// The width in bits, taking `usize` to be `target_width` (the target's pointer width,
+    /// which may be one without a corresponding fixed-width type, e.g. 24).
+    pub fn bit_width_for(&self, target_width: u16) -> u64 {
+        self.bit_width().unwrap_or(target_width.into())
     }
 
     pub fn normalize(&self, target_width: u16) -> Self {

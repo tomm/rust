@@ -529,6 +529,29 @@ mod ptr_try_from_impls {
     rev!(impl_try_from_both_bounded, isize => i32, i64, i128);
 }
 
+#[cfg(target_pointer_width = "24")]
+mod ptr_try_from_impls {
+    use super::{IntErrorKind, TryFromIntError};
+
+    impl_try_from_upper_bounded!(usize => u8, u16);
+    impl_try_from_unbounded!(usize => u32, u64, u128);
+    impl_try_from_upper_bounded!(usize => i8, i16);
+    impl_try_from_unbounded!(usize => i32, i64, i128);
+
+    impl_try_from_both_bounded!(isize => u8, u16);
+    impl_try_from_lower_bounded!(isize => u32, u64, u128);
+    impl_try_from_both_bounded!(isize => i8, i16);
+    impl_try_from_unbounded!(isize => i32, i64, i128);
+
+    rev!(impl_try_from_upper_bounded, usize => u32, u64, u128);
+    rev!(impl_try_from_lower_bounded, usize => i8, i16);
+    rev!(impl_try_from_both_bounded, usize => i32, i64, i128);
+
+    rev!(impl_try_from_unbounded, isize => u16);
+    rev!(impl_try_from_upper_bounded, isize => u32, u64, u128);
+    rev!(impl_try_from_both_bounded, isize => i32, i64, i128);
+}
+
 #[cfg(target_pointer_width = "32")]
 mod ptr_try_from_impls {
     use super::{IntErrorKind, TryFromIntError};

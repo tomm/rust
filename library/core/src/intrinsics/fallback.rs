@@ -46,7 +46,7 @@ impl_carrying_mul_add_by_widening! {
 
 #[cfg(target_pointer_width = "16")]
 type UDoubleSize = u32;
-#[cfg(target_pointer_width = "32")]
+#[cfg(any(target_pointer_width = "24", target_pointer_width = "32"))]
 type UDoubleSize = u64;
 #[cfg(target_pointer_width = "64")]
 type UDoubleSize = u128;

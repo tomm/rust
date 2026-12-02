@@ -1431,6 +1431,7 @@ supported_targets! {
     ("avr-none", avr_none),
 
     ("z80-agon-mos", z80_agon_mos),
+    ("ez80-agon-mos", ez80_agon_mos),
 
     ("aarch64-unknown-l4re-uclibc", aarch64_unknown_l4re_uclibc),
     ("x86_64-unknown-l4re-uclibc", x86_64_unknown_l4re_uclibc),
@@ -1797,6 +1798,7 @@ crate::target_spec_enum! {
         X86_64 = "x86_64",
         Xtensa = "xtensa",
         Z80 = "z80",
+        Ez80 = "ez80",
     }
     other_variant = Other;
 }
@@ -1835,6 +1837,7 @@ impl Arch {
             Self::X86_64 => sym::x86_64,
             Self::Xtensa => sym::xtensa,
             Self::Z80 => sym::z80,
+            Self::Ez80 => sym::ez80,
             Self::Other(name) => rustc_span::Symbol::intern(name),
         }
     }
@@ -1847,7 +1850,7 @@ impl Arch {
             AArch64 | RiscV32 | RiscV64 => true,
             AmdGpu | Arm | Arm64EC | Avr | Bpf | CSky | Hexagon | LoongArch32 | LoongArch64
             | M68k | Mips | Mips32r6 | Mips64 | Mips64r6 | Msp430 | Nvptx64 | PowerPC
-            | PowerPC64 | S390x | Sparc | Sparc64 | SpirV | Wasm32 | Wasm64 | X86 | X86_64 | Z80
+            | PowerPC64 | S390x | Sparc | Sparc64 | SpirV | Wasm32 | Wasm64 | X86 | X86_64 | Z80 | Ez80
             | Xtensa | Other(_) => false,
         }
     }
@@ -2183,7 +2186,7 @@ impl Target {
             // - Check that calling c-variadic functions defined in Rust can be called from C.
             // For most targets `tests/run-make/c-link-to-rust-va-list-fn` can be used here.
             // For no_std targets a manual setup may be needed.
-            Sparc | Avr | M68k | Msp430 | Z80 => {
+            Sparc | Avr | M68k | Msp430 | Z80 | Ez80 => {
                 CVariadicStatus::Unstable { feature: sym::c_variadic_experimental_arch }
             }
 
@@ -3036,6 +3039,7 @@ impl Target {
             | Arch::Wasm32
             | Arch::Wasm64
             | Arch::Z80
+            | Arch::Ez80
             | Arch::Other(_) => return None,
         })
     }

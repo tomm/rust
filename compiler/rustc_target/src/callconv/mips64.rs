@@ -101,7 +101,7 @@ where
         // NOTE: Complex<f128> is returned indirectly.
         if let Some(component) = ret.layout.complex_number(cx) {
             match component {
-                Numeric::Int(Integer::I8 | Integer::I16 | Integer::I32, _) => {
+                Numeric::Int(Integer::I8 | Integer::I16 | Integer::I24 | Integer::I32, _) => {
                     // Return a Complex<{integer}> packed into a single register when that fits.
                     ret.cast_to(Reg { kind: RegKind::Integer, size });
                 }
@@ -218,7 +218,7 @@ where
                 let reg = Reg { kind: RegKind::Float, size: layout.field(cx, 0).size };
                 arg.cast_to_and_pad_i32(CastTarget::pair(reg, reg), pad_i32);
             }
-            Numeric::Int(Integer::I8 | Integer::I16 | Integer::I32, _) => {
+            Numeric::Int(Integer::I8 | Integer::I16 | Integer::I24 | Integer::I32, _) => {
                 // Cast Complex<i8> into i16, Complex<i16> to i32, etc.
                 let cast_target = CastTarget::from(Reg { kind: RegKind::Integer, size });
                 // The inreg attribute makes the bits land in the right (upper) bits on BE targets.

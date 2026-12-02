@@ -620,7 +620,13 @@ const fn is_ascii(s: &[u8]) -> bool {
             const USIZE_SIZE: usize = size_of::<usize>();
 
             let len = s.len();
-            let align_offset = s.as_ptr().align_offset(USIZE_SIZE);
+            // (With 24-bit pointers `usize` is 3 bytes, not a power of two; words only need
+            // `align_of::<usize>()` alignment.)
+            let align_offset = s.as_ptr().align_offset(if cfg!(target_pointer_width = "24") {
+                align_of::<usize>()
+            } else {
+                USIZE_SIZE
+            });
 
             // If we wouldn't gain anything from the word-at-a-time implementation, fall
             // back to a scalar loop.

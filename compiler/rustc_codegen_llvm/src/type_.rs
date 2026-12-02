@@ -198,6 +198,10 @@ impl<'ll, CX: Borrow<SCx<'ll>>> BaseTypeCodegenMethods for GenericCx<'ll, CX> {
         unsafe { llvm::LLVMInt16TypeInContext(self.llcx()) }
     }
 
+    fn type_i24(&self) -> Type<'ll> {
+        self.type_ix(24)
+    }
+
     fn type_i32(&self) -> Type<'ll> {
         unsafe { llvm::LLVMInt32TypeInContext(self.llcx()) }
     }

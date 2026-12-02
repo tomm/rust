@@ -178,3 +178,17 @@ uint_impl!(u16);
 uint_impl!(u32);
 uint_impl!(u64);
 uint_impl!(u128);
+
+/// 24-bit `usize` (its own `ActualT`): the algorithm above assumes a power-of-two width, so
+/// zero-extend to 32 bits; extracted/deposited results never exceed the 24-bit mask.
+#[cfg(target_pointer_width = "24")]
+pub(in crate::num) mod usize {
+    #[inline]
+    pub(in crate::num) const fn extract_impl(x: usize, sparse: usize) -> usize {
+        super::u32::extract_impl(x as u32, sparse as u32) as usize
+    }
+    #[inline]
+    pub(in crate::num) const fn deposit_impl(x: usize, sparse: usize) -> usize {
+        super::u32::deposit_impl(x as u32, sparse as u32) as usize
+    }
+}

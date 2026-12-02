@@ -18,10 +18,7 @@ pub(crate) fn lit_to_const<'tcx>(
     }
 
     let trunc = |n, width: ty::UintTy| {
-        let width = width
-            .normalize(tcx.data_layout.pointer_size().bits().try_into().unwrap())
-            .bit_width()
-            .unwrap();
+        let width = width.bit_width_for(tcx.data_layout.pointer_size().bits().try_into().unwrap());
         let width = Size::from_bits(width);
         trace!("trunc {} with size {} and shift {}", n, width.bits(), 128 - width.bits());
         let result = width.truncate(n);

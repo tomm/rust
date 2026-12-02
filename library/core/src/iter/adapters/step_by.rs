@@ -633,7 +633,7 @@ mod step_by_spec {
     spec_int_ranges_r!(RangeIter; u8 u16 usize);
 }
 
-#[cfg(target_pointer_width = "16")]
+#[cfg(any(target_pointer_width = "16", target_pointer_width = "24"))]
 mod step_by_spec {
     use super::*;
     spec_int_ranges!(Range; u8 u16 usize);

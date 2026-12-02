@@ -121,6 +121,9 @@ pub(in crate::num) const fn usize(val: NonZero<usize>) -> u32 {
     #[cfg(target_pointer_width = "16")]
     let impl_fn = u16;
 
+    #[cfg(target_pointer_width = "24")]
+    let impl_fn = u32;
+
     #[cfg(target_pointer_width = "32")]
     let impl_fn = u32;
 
@@ -160,6 +163,18 @@ define_signed_ilog10! {
     i32 => u32_impl,
     i64 => u64_impl,
     i128 => u128_impl,
+}
+
+/// `ilog10` for `isize` on 24-bit targets, where `isize` is its own `ActualT`.
+#[cfg(target_pointer_width = "24")]
+#[inline]
+pub(in crate::num) const fn isize(val: isize) -> Option<u32> {
+    if val > 0 {
+        // SAFETY: `val > 0`.
+        Some(usize(unsafe { NonZero::new_unchecked(val.cast_unsigned()) }))
+    } else {
+        None
+    }
 }
 
 /// Instantiate this panic logic once, rather than for all the ilog methods

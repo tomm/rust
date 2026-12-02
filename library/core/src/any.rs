@@ -729,6 +729,10 @@ pub struct TypeId {
     /// At runtime all the pointers in the array contain bits of the hash, making
     /// the entire `TypeId` actually just be a `u128` hash of the type.
     pub(crate) data: [*const (); 16 / size_of::<*const ()>()],
+    /// With 24-bit pointers 16 is not a multiple of the pointer size: the remaining byte(s) of
+    /// the hash, without provenance.
+    #[cfg(target_pointer_width = "24")]
+    pub(crate) rest: [u8; 16 % size_of::<*const ()>()],
 }
 
 // SAFETY: the raw pointer is always an integer
@@ -837,6 +841,8 @@ impl TypeId {
             let start = i * chunk.len();
             bytes[start..(start + chunk.len())].copy_from_slice(&chunk);
         }
+        #[cfg(target_pointer_width = "24")]
+        bytes[16 - self.rest.len()..].copy_from_slice(&self.rest);
         u128::from_ne_bytes(bytes)
     }
 }
@@ -861,7 +867,9 @@ impl hash::Hash for TypeId {
         // SAFETY: The `offset` stays in-bounds, it just moves the pointer to the 2nd half of the `TypeId`.
         // Only the first ptr-sized chunk ever has provenance, so that second half is always
         // fine to read at integer type.
-            unsafe { crate::ptr::read_unaligned(self.data.as_ptr().cast::<u64>().offset(1)) };
+            // (Read through `self` rather than `self.data`: with 24-bit pointers `data` does not
+            // cover the whole `TypeId`.)
+            unsafe { crate::ptr::read_unaligned((&raw const *self).cast::<u64>().offset(1)) };
         data.hash(state);
     }
 }

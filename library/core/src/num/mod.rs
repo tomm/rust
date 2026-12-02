@@ -536,6 +536,33 @@ impl isize {
 }
 
 #[doc(auto_cfg = false)]
+#[cfg(target_pointer_width = "24")]
+impl isize {
+    // There is no 24-bit primitive to delegate to: `ActualT` is `isize` itself (LLVM `i24`).
+    int_impl! {
+        Self = isize,
+        ActualT = isize,
+        UnsignedT = usize,
+        BITS = 24,
+        BITS_MINUS_ONE = 23,
+        Min = -8388608,
+        Max = 8388607,
+        rot = 6,
+        rot_op     = "-0x5ffffd",
+        rot_result = "0x0000e8",
+        swap_op    = "0x123456",
+        swapped    = "0x563412",
+        reversed   = "0x6a2c48",
+        le_bytes = "[0x56, 0x34, 0x12]",
+        be_bytes = "[0x12, 0x34, 0x56]",
+        to_xe_bytes_doc = usize_isize_to_xe_bytes_doc!(),
+        from_xe_bytes_doc = usize_isize_from_xe_bytes_doc!(),
+        bound_condition = " on 24-bit targets",
+    }
+    midpoint_impl! { isize, i32, signed }
+}
+
+#[doc(auto_cfg = false)]
 #[cfg(target_pointer_width = "32")]
 impl isize {
     int_impl! {
@@ -1421,6 +1448,39 @@ impl usize {
     }
     midpoint_impl! { usize, u32, unsigned }
     carrying_carryless_mul_impl! { usize, u32 }
+}
+
+#[doc(auto_cfg = false)]
+#[cfg(target_pointer_width = "24")]
+impl usize {
+    // There is no 24-bit primitive to delegate to: `ActualT` is `usize` itself (LLVM `i24`).
+    uint_impl! {
+        Self = usize,
+        ActualT = usize,
+        SignedT = isize,
+        BITS = 24,
+        BITS_MINUS_ONE = 23,
+        MAX = 16777215,
+        rot = 6,
+        rot_op       = "0x0100b3",
+        rot_result   = "0x402cc0",
+        fsh_op       = "0x2fe78e",
+        fshl_result  = "0x402ccb",
+        fshr_result  = "0xccbf9e",
+        clmul_lhs    = "0x789012",
+        clmul_rhs    = "0x2ecd34",
+        clmul_result = "0x980928",
+        swap_op      = "0x123456",
+        swapped      = "0x563412",
+        reversed     = "0x6a2c48",
+        le_bytes = "[0x56, 0x34, 0x12]",
+        be_bytes = "[0x12, 0x34, 0x56]",
+        to_xe_bytes_doc = usize_isize_to_xe_bytes_doc!(),
+        from_xe_bytes_doc = usize_isize_from_xe_bytes_doc!(),
+        bound_condition = " on 24-bit targets",
+    }
+    midpoint_impl! { usize, u32, unsigned }
+    carrying_carryless_mul_impl! { usize, u64 }
 }
 
 #[doc(auto_cfg = false)]
