@@ -280,6 +280,9 @@ impl<'ll, 'tcx> AsmBuilderMethods<'tcx> for Builder<'_, 'll, 'tcx> {
                 InlineAsmArch::Avr => {
                     constraints.push("~{sreg}".to_string());
                 }
+                InlineAsmArch::Z80 | InlineAsmArch::Ez80 => {
+                    constraints.push("~{f}".to_string());
+                }
                 InlineAsmArch::Nvptx64 => {}
                 InlineAsmArch::PowerPC | InlineAsmArch::PowerPC64 => {}
                 InlineAsmArch::Hexagon => {}
@@ -926,6 +929,10 @@ fn reg_to_llvm(reg: InlineAsmRegOrRegClass, layout: Option<&TyAndLayout<'_>>) ->
             Sparc(SparcInlineAsmRegClass::dreg | SparcInlineAsmRegClass::qreg) => "e",
             Sparc(SparcInlineAsmRegClass::yreg) => unreachable!("clobber-only"),
             Msp430(Msp430InlineAsmRegClass::reg) => "r",
+            Z80(Z80InlineAsmRegClass::reg) => "r",
+            Z80(Z80InlineAsmRegClass::reg_pair) => "r",
+            // There is no constraint letter for the index registers; IX is reserved.
+            Z80(Z80InlineAsmRegClass::reg_index) => "{iy}",
             M68k(M68kInlineAsmRegClass::reg) => "r",
             M68k(M68kInlineAsmRegClass::reg_addr) => "a",
             M68k(M68kInlineAsmRegClass::reg_data) => "d",
@@ -1045,6 +1052,7 @@ fn modifier_to_llvm(
         S390x(_) => None,
         Sparc(_) => None,
         Msp430(_) => None,
+        Z80(_) => None,
         SpirV(SpirVInlineAsmRegClass::reg) => bug!("LLVM backend does not support SPIR-V"),
         M68k(_) => None,
         CSKY(_) => None,
@@ -1156,6 +1164,8 @@ fn dummy_output_type<'ll>(cx: &CodegenCx<'ll, '_>, reg: InlineAsmRegClass) -> Ty
         Sparc(SparcInlineAsmRegClass::qreg) => cx.type_f128(),
         Sparc(SparcInlineAsmRegClass::yreg) => unreachable!("clobber-only"),
         Msp430(Msp430InlineAsmRegClass::reg) => cx.type_i16(),
+        Z80(Z80InlineAsmRegClass::reg) => cx.type_i8(),
+        Z80(Z80InlineAsmRegClass::reg_pair | Z80InlineAsmRegClass::reg_index) => cx.type_isize(),
         M68k(M68kInlineAsmRegClass::reg) => cx.type_i32(),
         M68k(M68kInlineAsmRegClass::reg_addr) => cx.type_i32(),
         M68k(M68kInlineAsmRegClass::reg_data) => cx.type_i32(),

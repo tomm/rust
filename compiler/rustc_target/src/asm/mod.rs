@@ -196,6 +196,7 @@ mod spirv;
 mod wasm;
 mod x86;
 mod xtensa;
+mod z80;
 
 pub use aarch64::{AArch64InlineAsmReg, AArch64InlineAsmRegClass};
 pub use amdgpu::{AmdgpuInlineAsmReg, AmdgpuInlineAsmRegClass};
@@ -217,6 +218,7 @@ pub use spirv::{SpirVInlineAsmReg, SpirVInlineAsmRegClass};
 pub use wasm::{WasmInlineAsmReg, WasmInlineAsmRegClass};
 pub use x86::{X86InlineAsmReg, X86InlineAsmRegClass};
 pub use xtensa::{XtensaInlineAsmReg, XtensaInlineAsmRegClass};
+pub use z80::{Z80InlineAsmReg, Z80InlineAsmRegClass};
 
 #[derive(Copy, Clone, Encodable, Decodable, Debug, Eq, PartialEq, Hash)]
 pub enum InlineAsmArch {
@@ -245,6 +247,8 @@ pub enum InlineAsmArch {
     Xtensa,
     Bpf,
     Avr,
+    Z80,
+    Ez80,
     Msp430,
     M68k,
     CSKY,
@@ -277,11 +281,13 @@ impl InlineAsmArch {
             Arch::Wasm64 => Some(Self::Wasm64),
             Arch::Bpf => Some(Self::Bpf),
             Arch::Avr => Some(Self::Avr),
+            Arch::Z80 => Some(Self::Z80),
+            Arch::Ez80 => Some(Self::Ez80),
             Arch::Msp430 => Some(Self::Msp430),
             Arch::M68k => Some(Self::M68k),
             Arch::CSky => Some(Self::CSKY),
             Arch::Xtensa => Some(Self::Xtensa),
-            Arch::Z80 | Arch::Ez80 | Arch::Other(_) => None,
+            Arch::Other(_) => None,
         }
     }
 }
@@ -306,6 +312,7 @@ pub enum InlineAsmReg {
     Xtensa(XtensaInlineAsmReg),
     Bpf(BpfInlineAsmReg),
     Avr(AvrInlineAsmReg),
+    Z80(Z80InlineAsmReg),
     Msp430(Msp430InlineAsmReg),
     M68k(M68kInlineAsmReg),
     CSKY(CSKYInlineAsmReg),
@@ -330,6 +337,7 @@ impl InlineAsmReg {
             Self::Xtensa(r) => r.name().into(),
             Self::Bpf(r) => r.name().into(),
             Self::Avr(r) => r.name().into(),
+            Self::Z80(r) => r.name().into(),
             Self::Msp430(r) => r.name().into(),
             Self::M68k(r) => r.name().into(),
             Self::CSKY(r) => r.name().into(),
@@ -353,6 +361,7 @@ impl InlineAsmReg {
             Self::Xtensa(r) => InlineAsmRegClass::Xtensa(r.reg_class()),
             Self::Bpf(r) => InlineAsmRegClass::Bpf(r.reg_class()),
             Self::Avr(r) => InlineAsmRegClass::Avr(r.reg_class()),
+            Self::Z80(r) => InlineAsmRegClass::Z80(r.reg_class()),
             Self::Msp430(r) => InlineAsmRegClass::Msp430(r.reg_class()),
             Self::M68k(r) => InlineAsmRegClass::M68k(r.reg_class()),
             Self::CSKY(r) => InlineAsmRegClass::CSKY(r.reg_class()),
@@ -396,6 +405,7 @@ impl InlineAsmReg {
             }
             InlineAsmArch::Bpf => Self::Bpf(BpfInlineAsmReg::parse(name)?),
             InlineAsmArch::Avr => Self::Avr(AvrInlineAsmReg::parse(name)?),
+            InlineAsmArch::Z80 | InlineAsmArch::Ez80 => Self::Z80(Z80InlineAsmReg::parse(name)?),
             InlineAsmArch::Msp430 => Self::Msp430(Msp430InlineAsmReg::parse(name)?),
             InlineAsmArch::M68k => Self::M68k(M68kInlineAsmReg::parse(name)?),
             InlineAsmArch::CSKY => Self::CSKY(CSKYInlineAsmReg::parse(name)?),
@@ -426,6 +436,7 @@ impl InlineAsmReg {
             Self::Sparc(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::Bpf(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::Avr(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
+            Self::Z80(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::Xtensa(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::Msp430(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
             Self::M68k(r) => r.validate(arch, reloc_model, target_features, target, is_clobber),
@@ -457,6 +468,7 @@ impl InlineAsmReg {
             Self::Xtensa(r) => r.emit(out, arch, modifier),
             Self::Bpf(r) => r.emit(out, arch, modifier),
             Self::Avr(r) => r.emit(out, arch, modifier),
+            Self::Z80(r) => r.emit(out, arch, modifier),
             Self::Msp430(r) => r.emit(out, arch, modifier),
             Self::M68k(r) => r.emit(out, arch, modifier),
             Self::CSKY(r) => r.emit(out, arch, modifier),
@@ -480,6 +492,7 @@ impl InlineAsmReg {
             Self::Xtensa(_) => cb(self),
             Self::Bpf(r) => r.overlapping_regs(|r| cb(Self::Bpf(r))),
             Self::Avr(r) => r.overlapping_regs(|r| cb(Self::Avr(r))),
+            Self::Z80(r) => r.overlapping_regs(|r| cb(Self::Z80(r))),
             Self::Msp430(_) => cb(self),
             Self::M68k(_) => cb(self),
             Self::CSKY(_) => cb(self),
@@ -508,6 +521,7 @@ pub enum InlineAsmRegClass {
     Xtensa(XtensaInlineAsmRegClass),
     Bpf(BpfInlineAsmRegClass),
     Avr(AvrInlineAsmRegClass),
+    Z80(Z80InlineAsmRegClass),
     Msp430(Msp430InlineAsmRegClass),
     M68k(M68kInlineAsmRegClass),
     CSKY(CSKYInlineAsmRegClass),
@@ -535,6 +549,7 @@ impl InlineAsmRegClass {
             Self::Xtensa(r) => r.name(),
             Self::Bpf(r) => r.name(),
             Self::Avr(r) => r.name(),
+            Self::Z80(r) => r.name(),
             Self::Msp430(r) => r.name(),
             Self::M68k(r) => r.name(),
             Self::CSKY(r) => r.name(),
@@ -564,6 +579,7 @@ impl InlineAsmRegClass {
             Self::Xtensa(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::Xtensa),
             Self::Bpf(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::Bpf),
             Self::Avr(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::Avr),
+            Self::Z80(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::Z80),
             Self::Msp430(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::Msp430),
             Self::M68k(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::M68k),
             Self::CSKY(r) => r.suggest_class(arch, ty).map(InlineAsmRegClass::CSKY),
@@ -596,6 +612,7 @@ impl InlineAsmRegClass {
             Self::Xtensa(r) => r.suggest_modifier(arch, ty),
             Self::Bpf(r) => r.suggest_modifier(arch, ty),
             Self::Avr(r) => r.suggest_modifier(arch, ty),
+            Self::Z80(r) => r.suggest_modifier(arch, ty),
             Self::Msp430(r) => r.suggest_modifier(arch, ty),
             Self::M68k(r) => r.suggest_modifier(arch, ty),
             Self::CSKY(r) => r.suggest_modifier(arch, ty),
@@ -628,6 +645,7 @@ impl InlineAsmRegClass {
             Self::Xtensa(r) => r.default_modifier(arch),
             Self::Bpf(r) => r.default_modifier(arch),
             Self::Avr(r) => r.default_modifier(arch),
+            Self::Z80(r) => r.default_modifier(arch),
             Self::Msp430(r) => r.default_modifier(arch),
             Self::M68k(r) => r.default_modifier(arch),
             Self::CSKY(r) => r.default_modifier(arch),
@@ -663,6 +681,7 @@ impl InlineAsmRegClass {
             Self::Xtensa(r) => r.supported_types(arch).into(),
             Self::Bpf(r) => r.supported_types(arch).into(),
             Self::Avr(r) => r.supported_types(arch).into(),
+            Self::Z80(r) => r.supported_types(arch).into(),
             Self::Msp430(r) => r.supported_types(arch).into(),
             Self::M68k(r) => r.supported_types(arch).into(),
             Self::CSKY(r) => r.supported_types(arch).into(),
@@ -704,6 +723,9 @@ impl InlineAsmRegClass {
             }
             InlineAsmArch::Bpf => Self::Bpf(BpfInlineAsmRegClass::parse(name)?),
             InlineAsmArch::Avr => Self::Avr(AvrInlineAsmRegClass::parse(name)?),
+            InlineAsmArch::Z80 | InlineAsmArch::Ez80 => {
+                Self::Z80(Z80InlineAsmRegClass::parse(name)?)
+            }
             InlineAsmArch::Xtensa => Self::Xtensa(XtensaInlineAsmRegClass::parse(name)?),
             InlineAsmArch::Msp430 => Self::Msp430(Msp430InlineAsmRegClass::parse(name)?),
             InlineAsmArch::M68k => Self::M68k(M68kInlineAsmRegClass::parse(name)?),
@@ -738,6 +760,7 @@ impl InlineAsmRegClass {
             Self::Xtensa(r) => r.valid_modifiers(arch),
             Self::Bpf(r) => r.valid_modifiers(arch),
             Self::Avr(r) => r.valid_modifiers(arch),
+            Self::Z80(r) => r.valid_modifiers(arch),
             Self::Msp430(r) => r.valid_modifiers(arch),
             Self::M68k(r) => r.valid_modifiers(arch),
             Self::CSKY(r) => r.valid_modifiers(arch),
@@ -785,6 +808,8 @@ impl fmt::Display for InlineAsmRegOrRegClass {
 pub enum InlineAsmType {
     I8,
     I16,
+    /// Only `usize`/`isize` (and pointers) on targets with 24-bit pointers.
+    I24,
     I32,
     I64,
     I128,
@@ -830,13 +855,14 @@ impl InlineAsmSize {
 
 impl InlineAsmType {
     pub fn is_integer(self) -> bool {
-        matches!(self, Self::I8 | Self::I16 | Self::I32 | Self::I64 | Self::I128)
+        matches!(self, Self::I8 | Self::I16 | Self::I24 | Self::I32 | Self::I64 | Self::I128)
     }
 
     pub fn size(self) -> InlineAsmSize {
         match self {
             Self::I8 => InlineAsmSize::FixedBytes(1),
             Self::I16 | Self::F16 => InlineAsmSize::FixedBytes(2),
+            Self::I24 => InlineAsmSize::FixedBytes(3),
             Self::I32 | Self::F32 => InlineAsmSize::FixedBytes(4),
             Self::I64 | Self::F64 => InlineAsmSize::FixedBytes(8),
             Self::I128 | Self::F128 => InlineAsmSize::FixedBytes(16),
@@ -864,6 +890,7 @@ impl fmt::Display for InlineAsmType {
         match *self {
             Self::I8 => f.write_str("i8"),
             Self::I16 => f.write_str("i16"),
+            Self::I24 => f.write_str("i24"),
             Self::I32 => f.write_str("i32"),
             Self::I64 => f.write_str("i64"),
             Self::I128 => f.write_str("i128"),
@@ -992,6 +1019,11 @@ pub fn allocatable_registers(
         InlineAsmArch::Avr => {
             let mut map = avr::regclass_map();
             avr::fill_reg_map(arch, reloc_model, target_features, target, &mut map);
+            map
+        }
+        InlineAsmArch::Z80 | InlineAsmArch::Ez80 => {
+            let mut map = z80::regclass_map();
+            z80::fill_reg_map(arch, reloc_model, target_features, target, &mut map);
             map
         }
         InlineAsmArch::Msp430 => {

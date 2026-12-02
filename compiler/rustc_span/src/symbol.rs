@@ -1750,6 +1750,7 @@ symbols! {
         reg_addr,
         reg_byte,
         reg_data,
+        reg_index,
         reg_iw,
         reg_nonzero,
         reg_pair,

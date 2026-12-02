@@ -87,6 +87,7 @@ impl<'a, 'tcx> InlineAsmCtxt<'a, 'tcx> {
     ) -> Result<InlineAsmType, NonAsmTypeReason<'tcx>> {
         let asm_ty_isize = match self.tcx().sess.target.pointer_width {
             16 => InlineAsmType::I16,
+            24 => InlineAsmType::I24,
             32 => InlineAsmType::I32,
             64 => InlineAsmType::I64,
             width => bug!("unsupported pointer width: {width}"),
