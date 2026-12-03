@@ -40,7 +40,6 @@ const STAGE0_MISSING_TARGETS: &[&str] = &[
     "aarch64-vega-linux-gnu",
     "armv7-vega-linux-gnueabihf",
     "x86_64-vega-linux-gnu",
-    "z80-agon-mos",
     "ez80-agon-mos",
 ];
 

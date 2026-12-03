@@ -1,7 +1,7 @@
-//! C calling convention of the (e)Z80 LLVM backend (as used by clang for the TI-84 Plus CE
-//! and Agon toolchains): every argument is passed on the stack, scalars narrower than `int`
-//! are promoted, and aggregates are passed and returned by reference (clang's
-//! `DefaultABIInfo`).
+//! C calling convention of the eZ80 LLVM backend in ADL mode (as used by clang for the
+//! TI-84 Plus CE and Agon toolchains): every argument is passed on the stack, scalars
+//! narrower than the 24-bit `int` are sign- or zero-extended to it, and aggregates are
+//! passed and returned by reference (clang's `DefaultABIInfo`).
 
 use rustc_abi::{CanonAbi, TyAbiInterface};
 
@@ -24,7 +24,7 @@ where
         if ret.layout.is_aggregate() {
             ret.make_indirect();
         } else {
-            ret.extend_integer_width_to(16);
+            ret.extend_integer_width_to(24);
         }
     }
 
@@ -35,7 +35,7 @@ where
         if arg.layout.is_aggregate() || arg.layout.pass_indirectly_in_non_rustic_abis(cx) {
             arg.make_indirect();
         } else {
-            arg.extend_integer_width_to(16);
+            arg.extend_integer_width_to(24);
         }
     }
 }

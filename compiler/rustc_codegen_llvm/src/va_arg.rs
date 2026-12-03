@@ -141,7 +141,6 @@ enum PassMode {
 enum SlotSize {
     Bytes8 = 8,
     Bytes4 = 4,
-    Bytes2 = 2,
     Bytes1 = 1,
 }
 
@@ -1336,16 +1335,6 @@ pub(super) fn emit_va_arg<'ll, 'tcx>(
             let llty = to_backend_type(bx, layout);
             bx.va_arg(addr.immediate(), llty)
         }
-        // `char *` va_list; every argument occupies at least one 2-byte stack slot.
-        Arch::Z80 => emit_ptr_va_arg(
-            bx,
-            addr,
-            layout,
-            PassMode::Direct,
-            SlotSize::Bytes2,
-            AllowHigherAlign::No,
-            ForceRightAdjust::No,
-        ),
         Arch::Avr => emit_ptr_va_arg(
             bx,
             addr,

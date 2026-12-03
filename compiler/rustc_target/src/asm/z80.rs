@@ -1,8 +1,8 @@
-//! Inline assembly for the Z80 and the eZ80 (`Arch::Z80`, `Arch::Ez80`).
+//! Inline assembly for the eZ80 in ADL mode (`Arch::Ez80`).
 //!
-//! In ADL mode (`Arch::Ez80`) the register pairs are 24 bits wide; `usize` and pointers go
-//! in them whole. The assembler takes `hl` for the full 24-bit register there, so register
-//! operands are printed by their pair name in both modes.
+//! The register pairs are 24 bits wide; `usize` and pointers go in them whole. The assembler
+//! takes `hl` for the full 24-bit register, so register operands are printed by their pair
+//! name.
 
 use std::fmt;
 
@@ -45,8 +45,7 @@ impl Z80InlineAsmRegClass {
     ) -> &'static [(InlineAsmType, Option<Symbol>)] {
         match (self, arch) {
             (Self::reg, _) => types! { _: I8; },
-            (Self::reg_pair | Self::reg_index, InlineAsmArch::Ez80) => types! { _: I16, I24; },
-            (Self::reg_pair | Self::reg_index, _) => types! { _: I16; },
+            (Self::reg_pair | Self::reg_index, _) => types! { _: I16, I24; },
         }
     }
 }

@@ -280,7 +280,7 @@ impl<'ll, 'tcx> AsmBuilderMethods<'tcx> for Builder<'_, 'll, 'tcx> {
                 InlineAsmArch::Avr => {
                     constraints.push("~{sreg}".to_string());
                 }
-                InlineAsmArch::Z80 | InlineAsmArch::Ez80 => {
+                InlineAsmArch::Ez80 => {
                     constraints.push("~{f}".to_string());
                 }
                 InlineAsmArch::Nvptx64 => {}

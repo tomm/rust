@@ -247,7 +247,6 @@ pub enum InlineAsmArch {
     Xtensa,
     Bpf,
     Avr,
-    Z80,
     Ez80,
     Msp430,
     M68k,
@@ -281,7 +280,6 @@ impl InlineAsmArch {
             Arch::Wasm64 => Some(Self::Wasm64),
             Arch::Bpf => Some(Self::Bpf),
             Arch::Avr => Some(Self::Avr),
-            Arch::Z80 => Some(Self::Z80),
             Arch::Ez80 => Some(Self::Ez80),
             Arch::Msp430 => Some(Self::Msp430),
             Arch::M68k => Some(Self::M68k),
@@ -405,7 +403,7 @@ impl InlineAsmReg {
             }
             InlineAsmArch::Bpf => Self::Bpf(BpfInlineAsmReg::parse(name)?),
             InlineAsmArch::Avr => Self::Avr(AvrInlineAsmReg::parse(name)?),
-            InlineAsmArch::Z80 | InlineAsmArch::Ez80 => Self::Z80(Z80InlineAsmReg::parse(name)?),
+            InlineAsmArch::Ez80 => Self::Z80(Z80InlineAsmReg::parse(name)?),
             InlineAsmArch::Msp430 => Self::Msp430(Msp430InlineAsmReg::parse(name)?),
             InlineAsmArch::M68k => Self::M68k(M68kInlineAsmReg::parse(name)?),
             InlineAsmArch::CSKY => Self::CSKY(CSKYInlineAsmReg::parse(name)?),
@@ -723,9 +721,7 @@ impl InlineAsmRegClass {
             }
             InlineAsmArch::Bpf => Self::Bpf(BpfInlineAsmRegClass::parse(name)?),
             InlineAsmArch::Avr => Self::Avr(AvrInlineAsmRegClass::parse(name)?),
-            InlineAsmArch::Z80 | InlineAsmArch::Ez80 => {
-                Self::Z80(Z80InlineAsmRegClass::parse(name)?)
-            }
+            InlineAsmArch::Ez80 => Self::Z80(Z80InlineAsmRegClass::parse(name)?),
             InlineAsmArch::Xtensa => Self::Xtensa(XtensaInlineAsmRegClass::parse(name)?),
             InlineAsmArch::Msp430 => Self::Msp430(Msp430InlineAsmRegClass::parse(name)?),
             InlineAsmArch::M68k => Self::M68k(M68kInlineAsmRegClass::parse(name)?),
@@ -1021,7 +1017,7 @@ pub fn allocatable_registers(
             avr::fill_reg_map(arch, reloc_model, target_features, target, &mut map);
             map
         }
-        InlineAsmArch::Z80 | InlineAsmArch::Ez80 => {
+        InlineAsmArch::Ez80 => {
             let mut map = z80::regclass_map();
             z80::fill_reg_map(arch, reloc_model, target_features, target, &mut map);
             map
