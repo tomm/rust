@@ -51,6 +51,9 @@ impl<'hir> LoweringContext<'_, 'hir> {
                     | asm::InlineAsmArch::S390x
                     | asm::InlineAsmArch::PowerPC
                     | asm::InlineAsmArch::PowerPC64
+                    // Agon fork: Z80 and eZ80 (z80-agon-mos, ez80-agon-mos).
+                    | asm::InlineAsmArch::Z80
+                    | asm::InlineAsmArch::Ez80
             );
             if !is_stable
                 && !self.tcx.features().asm_experimental_arch()
