@@ -3,7 +3,7 @@
 //!
 //! Code generation uses the (e)Z80 LLVM backend from CE-Programming's llvm-project fork, which
 //! only emits assembly; object files are produced by running the eZ80 GNU assembler from the
-//! AgDev toolchain (`ez80-none-elf-as`).
+//! AgonDev toolchain (`ez80-none-elf-as`).
 //!
 //! C `int` is 24 bits on this platform, so `core::ffi::c_int`/`c_uint` are aliases of
 //! `isize`/`usize` here (the only 24-bit Rust integers).
