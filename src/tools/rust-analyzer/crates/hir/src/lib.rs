@@ -1044,6 +1044,8 @@ impl Enum {
                             layout::Integer::I32 => rustc_type_ir::IntTy::I32,
                             layout::Integer::I64 => rustc_type_ir::IntTy::I64,
                             layout::Integer::I128 => rustc_type_ir::IntTy::I128,
+                            // Agon: I24 is only the pointer-sized integer (24-bit targets).
+                            layout::Integer::I24 => rustc_type_ir::IntTy::Isize,
                         },
                     ),
                     false => Ty::new_uint(
@@ -1054,6 +1056,7 @@ impl Enum {
                             layout::Integer::I32 => rustc_type_ir::UintTy::U32,
                             layout::Integer::I64 => rustc_type_ir::UintTy::U64,
                             layout::Integer::I128 => rustc_type_ir::UintTy::U128,
+                            layout::Integer::I24 => rustc_type_ir::UintTy::Usize,
                         },
                     ),
                 },

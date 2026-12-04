@@ -164,6 +164,8 @@ pub fn infer_query_with_inspect<'db>(
                         Integer::I32 => ctx.types.types.i32,
                         Integer::I64 => ctx.types.types.i64,
                         Integer::I128 => ctx.types.types.i128,
+                        // Agon: I24 is only the pointer-sized integer (24-bit targets).
+                        Integer::I24 => ctx.types.types.isize,
                     },
                     false => match size {
                         Integer::I8 => ctx.types.types.u8,
@@ -171,6 +173,7 @@ pub fn infer_query_with_inspect<'db>(
                         Integer::I32 => ctx.types.types.u32,
                         Integer::I64 => ctx.types.types.u64,
                         Integer::I128 => ctx.types.types.u128,
+                        Integer::I24 => ctx.types.types.usize,
                     },
                 },
             };

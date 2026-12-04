@@ -141,6 +141,9 @@ impl IntegerExt for Integer {
             (I32, true) => types.types.i32,
             (I64, true) => types.types.i64,
             (I128, true) => types.types.i128,
+            // Agon: I24 is only the pointer-sized integer (24-bit targets).
+            (I24, false) => types.types.usize,
+            (I24, true) => types.types.isize,
         }
     }
 

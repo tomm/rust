@@ -35,6 +35,8 @@ inherits = "release"
 debug = 2
 
 [patch.'crates-io']
+# Agon: rustc_abi with the fork's 24-bit pointer support (Integer::I24), for ez80-agon-mos.
+ra-ap-rustc_abi = { path = "lib/ra-ap-rustc_abi" }
 # rowan = { path = "../rowan" }
 
 # line-index = { path = "lib/line-index" }
