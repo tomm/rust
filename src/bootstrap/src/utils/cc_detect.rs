@@ -107,7 +107,11 @@ pub(crate) fn fill_compilers(sess: &mut Session) {
 /// logic to determine the correct C/C++ compilers for the target. It also determines the appropriate
 /// archiver (`ar`) and sets up additional compilation flags (both handled and unhandled).
 fn fill_target_compiler(sess: &mut Session, target: TargetSelection) {
-    let mut cfg = new_cc_build(sess, target);
+    // cc-rs rejects the eZ80 architecture, and ez80-agon-mos has no C compiler (rustc emits
+    // assembly for an external assembler); nothing builds C for it. Bootstrap still wants a C
+    // compiler for every target, so give it the host's.
+    let cc_target = if target.triple.starts_with("ez80-") { sess.host_target } else { target };
+    let mut cfg = new_cc_build(sess, cc_target);
     let config = sess.config.target_config.get(&target);
     if let Some(cc) = config
         .and_then(|c| c.cc.clone())
@@ -127,7 +131,7 @@ fn fill_target_compiler(sess: &mut Session, target: TargetSelection) {
 
     // If we use llvm-libunwind, we will need a C++ compiler as well for all targets
     // We'll need one anyways if the target triple is also a host triple
-    let mut cfg = new_cc_build(sess, target);
+    let mut cfg = new_cc_build(sess, cc_target);
     cfg.cpp(true);
     let cxx_configured = if let Some(cxx) = config
         .and_then(|c| c.cxx.clone())
