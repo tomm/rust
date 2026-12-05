@@ -726,6 +726,7 @@ fn human_readable_target_arch(os: Symbol) -> Option<&'static str> {
         Avr => "AVR",
         Bpf => "BPF",
         CSky => "C-SKY",
+        Ez80 => "eZ80",
         Hexagon => "Hexagon",
         LoongArch32 => "LoongArch32",
         LoongArch64 => "LoongArch64",

@@ -1270,6 +1270,9 @@ fn format_integer_type(it: rustc_abi::IntegerType) -> String {
         Fixed(I8, false) => "u8",
         Fixed(I16, true) => "i16",
         Fixed(I16, false) => "u16",
+        // Only ever the pointer-sized integer (ez80-agon-mos); there is no i24/u24.
+        Fixed(I24, true) => "isize",
+        Fixed(I24, false) => "usize",
         Fixed(I32, true) => "i32",
         Fixed(I32, false) => "u32",
         Fixed(I64, true) => "i64",
