@@ -8,8 +8,9 @@
 //! C `int` is 24 bits on this platform, so `core::ffi::c_int`/`c_uint` are aliases of
 //! `isize`/`usize` here (the only 24-bit Rust integers).
 //!
-//! Programs link against AgonDev's `linker.conf` and `libagon.a` (startup code, `exit`, libc,
-//! runtime helpers). The `agon-mos` crate puts their directories on the link search path.
+//! Programs need the `agon` runtime crate: it provides the startup code, the runtime helpers
+//! the backend calls (integer arithmetic, compares, ...), and the linker script `agon.ld`,
+//! which its build script puts on the link search path.
 
 use crate::spec::{
     Arch, Cc, LinkerFlavor, Lld, Os, PanicStrategy, RelocModel, StdCrate, StdSupport, Target,
@@ -41,30 +42,21 @@ pub(crate) fn target() -> Target {
             pre_link_args: TargetOptions::link_args(
                 LinkerFlavor::Gnu(Cc::No, Lld::No),
                 &[
-                    // AgonDev's memory layout (RAM_START/RAM_SIZE as in AgonDev's
-                    // makefile.inc). A program can pass its own --defsym with `-C link-arg`,
-                    // which comes later on the link line and wins.
+                    // Where the program is loaded (MOS runs ADL programs at 0x40000) and how
+                    // much RAM it may use: the stack starts at the top. A program can pass its
+                    // own --defsym with `-C link-arg`, which comes later on the link line and
+                    // wins.
                     "--defsym=RAM_START=0x40000",
                     "--defsym=RAM_SIZE=0x70000",
-                    "--defsym=_has_exit_handler=0",
-                    // AgonDev's startup code reaches its exit path (.fini: ___exithl ->
-                    // _exit -> __Exit, which restores SP/IY and returns to MOS with main's
-                    // HL) by falling through from `call _main`. Nothing references it unless
-                    // the program calls exit(), so --gc-sections would drop it.
-                    "--undefined=_exit",
                     "--no-warn-rwx-segments",
                 ],
             ),
             post_link_args: TargetOptions::link_args(
                 LinkerFlavor::Gnu(Cc::No, Lld::No),
                 &[
-                    // AgonDev's linker script: after the -L options (ld looks for it when it
-                    // reads the option), which include agon-mos's search path for it.
-                    "-Tlinker.conf",
-                    // Last on the link line, after the program's own archives (agon-mos's
-                    // helpers must win over libagon.a's) and compiler_builtins, which also
-                    // calls its helpers.
-                    "-lagon",
+                    // The agon crate's linker script: after the -L options (ld looks for it
+                    // when it reads the option), which include the crate's search path for it.
+                    "-Tagon.ld",
                 ],
             ),
             external_assembler: cvs!["ez80-none-elf-as", "-march=ez80+full"],
